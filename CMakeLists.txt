@@ -104,7 +104,7 @@ endif()
 # ---------------------------------------------------------------------------
 #  Application
 # ---------------------------------------------------------------------------
-add_executable(${PROJECT_NAME} src/main.c src/hal.c)
+add_executable(${PROJECT_NAME} src/main.cpp src/hal.c)
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(${PROJECT_NAME} PRIVATE lvgl ${DEMO_LIBS} ${UI_LIB} ${BACKEND_LIBS})
 

@@ -100,7 +100,7 @@
  *  - LV_OS_SDL2
  *  - LV_OS_CUSTOM
  */
-#define LV_USE_OS 0
+#define LV_USE_OS LV_OS_WINDOWS
 
 #if LV_USE_OS == LV_OS_CUSTOM
 /** Custom OS include header */
@@ -1801,7 +1801,7 @@
 #endif /*LV_USE_QNX*/
 
 /** Open a window on a PC desktop with SDL2 and read mouse and keyboard input. */
-#define LV_USE_SDL 1
+#define LV_USE_SDL 0
 
 #if LV_USE_SDL
 /** SDL include path */
@@ -1918,7 +1918,7 @@
 
 #if LV_USE_OS == LV_OS_WINDOWS
 /** Open a window with the Win32 API and read mouse, touch, keyboard and mousewheel input. */
-#define LV_USE_WINDOWS 0
+#define LV_USE_WINDOWS 1
 
 #endif /*LV_USE_OS == LV_OS_WINDOWS*/
 
