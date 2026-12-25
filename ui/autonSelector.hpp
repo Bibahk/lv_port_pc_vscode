@@ -12,7 +12,7 @@
     #include "../lvgl/lvgl.h"
     #define HAS_PROS 0
 #else
-    #include "lvgl.h"
+    #include "../lvgl/lvgl.h"
     #define HAS_PROS 0
 #endif
 
@@ -86,7 +86,12 @@ inline void RefreshAutonLabel() {
     }
 }
 
-inline void UpdateStatsDisplay(int batteryPct, double driveTempC, double liftTempC, double headingDeg) {
+inline void UpdateStatsDisplay(
+    int batteryPct,
+    double driveTempC,
+    double liftTempC,
+    double headingDeg
+) {
     if (StatBatteryLabel) {
         lv_label_set_text_fmt(StatBatteryLabel, "%d%%", batteryPct);
     }
@@ -196,20 +201,17 @@ inline lv_obj_t* MakeStatCard(
     lv_obj_set_style_bg_opa(card, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_border_width(card, 1, LV_PART_MAIN);
     lv_obj_set_style_border_color(card, lv_color_hex(0x334155), LV_PART_MAIN);
-
-    lv_obj_set_style_pad_hor(card, 12, LV_PART_MAIN);
-    lv_obj_set_style_pad_ver(card, 8, LV_PART_MAIN);
-    lv_obj_set_style_pad_row(card, 2, LV_PART_MAIN);
-    lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(card, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_style_pad_all(card, 0, LV_PART_MAIN);
     lv_obj_remove_flag(card, LV_OBJ_FLAG_SCROLLABLE);
 
     lv_obj_t* titleLbl = lv_label_create(card);
     lv_label_set_text(titleLbl, title);
+    lv_obj_set_pos(titleLbl, 14, 10);
     lv_obj_set_style_text_color(titleLbl, lv_color_hex(0x94A3B8), LV_PART_MAIN);
 
     lv_obj_t* valLbl = lv_label_create(card);
     lv_label_set_text(valLbl, initialValue);
+    lv_obj_set_pos(valLbl, 14, 34);
     lv_obj_set_style_text_color(valLbl, accentColor, LV_PART_MAIN);
     lv_obj_set_style_text_font(valLbl, &lv_font_montserrat_24, LV_PART_MAIN);
 
@@ -254,7 +256,7 @@ inline void CreateDaydreamSplashScreen(lv_color_t bgDark) {
     MakeCloudPuff(logoBox, 42, 74, 216, 62, 31);
 
     lv_obj_t* logoText = lv_label_create(logoBox);
-    lv_label_set_text(logoText, "daydream");
+    lv_label_set_text(logoText, "Daydream");
     lv_obj_set_style_text_color(logoText, lv_color_hex(0xFF6B00), LV_PART_MAIN);
 #if LV_FONT_MONTSERRAT_28
     lv_obj_set_style_text_font(logoText, &lv_font_montserrat_28, LV_PART_MAIN);
@@ -262,7 +264,7 @@ inline void CreateDaydreamSplashScreen(lv_color_t bgDark) {
     lv_obj_set_style_text_font(logoText, &lv_font_montserrat_24, LV_PART_MAIN);
 #endif
     lv_obj_set_style_text_letter_space(logoText, 2, LV_PART_MAIN);
-    lv_obj_align(logoText, LV_ALIGN_CENTER, 8, 20);
+    lv_obj_align(logoText, LV_ALIGN_CENTER, 4, 14);
 
     lv_obj_add_event_cb(SplashScreen, [](lv_event_t* e) {
         if (lv_event_get_code(e) == LV_EVENT_CLICKED) {
@@ -301,10 +303,24 @@ inline void CreateHomeAndAutonScreens() {
     StyleScreenBg(HomeScreen, bgDark);
     lv_obj_remove_flag(HomeScreen, LV_OBJ_FLAG_SCROLLABLE);
 
-    lv_obj_t* homeTitle = lv_label_create(HomeScreen);
-    lv_obj_set_pos(homeTitle, 24, 18);
-    lv_obj_set_style_text_color(homeTitle, lv_color_white(), LV_PART_MAIN);
-    lv_label_set_text(homeTitle, "daydream  |  D-Pad: Left Stats / Right Auton");
+    lv_obj_t* homeHeader = lv_obj_create(HomeScreen);
+    lv_obj_set_pos(homeHeader, 24, 16);
+    lv_obj_set_size(homeHeader, 432, 28);
+    lv_obj_set_flex_flow(homeHeader, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(homeHeader, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(homeHeader, 8, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(homeHeader, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_border_width(homeHeader, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(homeHeader, 0, LV_PART_MAIN);
+    lv_obj_remove_flag(homeHeader, LV_OBJ_FLAG_SCROLLABLE);
+
+    lv_obj_t* homeBrand = lv_label_create(homeHeader);
+    lv_obj_set_style_text_color(homeBrand, accentOrange, LV_PART_MAIN);
+    lv_label_set_text(homeBrand, "Daydream");
+
+    lv_obj_t* homeHint = lv_label_create(homeHeader);
+    lv_obj_set_style_text_color(homeHint, lv_color_hex(0xCBD5E1), LV_PART_MAIN);
+    lv_label_set_text(homeHint, "|  D-Pad: Left Stats / Right Auton");
 
     MakeCurvedBtn(
         HomeScreen, "Auton", 44, 76, 185, 92,
@@ -398,22 +414,36 @@ inline void CreateHomeAndAutonScreens() {
     StyleScreenBg(StatsScreen, bgDark);
     lv_obj_remove_flag(StatsScreen, LV_OBJ_FLAG_SCROLLABLE);
 
-    lv_obj_t* statsTitle = lv_label_create(StatsScreen);
-    lv_obj_set_pos(statsTitle, 24, 14);
-    lv_obj_set_style_text_color(statsTitle, lv_color_white(), LV_PART_MAIN);
-    lv_label_set_text(statsTitle, "Robot Stats  |  daydream");
+    lv_obj_t* statsHeader = lv_obj_create(StatsScreen);
+    lv_obj_set_pos(statsHeader, 24, 10);
+    lv_obj_set_size(statsHeader, 432, 24);
+    lv_obj_set_flex_flow(statsHeader, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(statsHeader, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(statsHeader, 8, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(statsHeader, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_border_width(statsHeader, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(statsHeader, 0, LV_PART_MAIN);
+    lv_obj_remove_flag(statsHeader, LV_OBJ_FLAG_SCROLLABLE);
 
-    StatBatteryLabel   = MakeStatCard(StatsScreen, "BATTERY",     "--%",      24,  42,  210, 66, lv_color_hex(0x4ADE80));
-    StatDriveTempLabel = MakeStatCard(StatsScreen, "DRIVE TEMP",  "-- C",     246, 42,  210, 66, accentOrange);
-    StatLiftTempLabel  = MakeStatCard(StatsScreen, "LIFT / PTO",  "-- C",     24,  114, 210, 66, accentTeal);
-    StatHeadingLabel   = MakeStatCard(StatsScreen, "IMU HEADING", "--.- deg", 246, 114, 210, 66, lv_color_hex(0x60A5FA));
+    lv_obj_t* statsTitle = lv_label_create(statsHeader);
+    lv_obj_set_style_text_color(statsTitle, lv_color_white(), LV_PART_MAIN);
+    lv_label_set_text(statsTitle, "Robot Stats  |");
+
+    lv_obj_t* statsBrand = lv_label_create(statsHeader);
+    lv_obj_set_style_text_color(statsBrand, accentOrange, LV_PART_MAIN);
+    lv_label_set_text(statsBrand, "Daydream");
+
+    StatBatteryLabel   = MakeStatCard(StatsScreen, "BATTERY",     "--%",      24,  38,  210, 72, lv_color_hex(0x4ADE80));
+    StatDriveTempLabel = MakeStatCard(StatsScreen, "DRIVE TEMP",  "-- C",     246, 38,  210, 72, accentOrange);
+    StatLiftTempLabel  = MakeStatCard(StatsScreen, "LIFT / PTO",  "-- C",     24,  118, 210, 72, accentTeal);
+    StatHeadingLabel   = MakeStatCard(StatsScreen, "IMU HEADING", "--.- deg", 246, 118, 210, 72, lv_color_hex(0x60A5FA));
 
 #if !HAS_PROS
     UpdateStatsDisplay(87, 38, 41, 12.4);
 #endif
 
     MakeCurvedBtn(
-        StatsScreen, "Home", 172, 188, 136, 42,
+        StatsScreen, "Home", 172, 198, 136, 34,
         accentTeal, lv_palette_lighten(LV_PALETTE_TEAL, 1),
         [](lv_event_t* e) {
             if (lv_event_get_code(e) == LV_EVENT_CLICKED) {
